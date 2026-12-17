@@ -1,0 +1,14 @@
+[
+  {
+    "id": "waitlist-001",
+    "customerId": "customer-001",
+    "eventId": "event-002",
+    "order": 1
+  },
+  {
+    "id": "waitlist-002",
+    "customerId": "customer-002",
+    "eventId": "event-002",
+    "order": 2
+  }
+]

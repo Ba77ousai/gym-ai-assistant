@@ -1,0 +1,292 @@
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
+  background: #f4f6fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+.app-shell {
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  color: #3158b7;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.15;
+}
+
+.intro {
+  max-width: 42rem;
+  color: #526079;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.demo-notice {
+  padding: 1rem 1.25rem;
+  border: 1px solid #cbd8f5;
+  border-radius: 0.75rem;
+  background: #eaf0ff;
+  line-height: 1.6;
+}
+
+.temporal-context {
+  margin-top: 1rem;
+  color: #526079;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.temporal-context p {
+  margin: 0.375rem 0;
+}
+
+.examples {
+  margin-top: 2rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+.question-list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.question-button {
+  padding: 1rem 1.25rem;
+  border: 1px solid #dce2ec;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  line-height: 1.5;
+}
+
+.question-button {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.question-button:hover:not(:disabled) {
+  background: #eaf0ff;
+}
+
+.chat-panel {
+  margin-top: 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #dce2ec;
+  border-radius: 1rem;
+  background: #ffffff;
+}
+
+.chat-panel h2 {
+  margin-top: 0;
+}
+
+.empty-state,
+.pending-state,
+.character-count {
+  color: #526079;
+}
+
+.message-list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 28rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.message {
+  min-width: 0;
+  max-width: 90%;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+}
+
+.message--user {
+  justify-self: end;
+  background: #eaf0ff;
+}
+
+.message--assistant {
+  justify-self: start;
+  background: #f4f6fa;
+}
+
+.message-role {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.8rem;
+}
+
+.message p {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error-notice {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e9b7b7;
+  border-radius: 0.75rem;
+  background: #fff2f2;
+  color: #842525;
+}
+
+.error-notice p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.request-reference {
+  margin-top: 0.5rem !important;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+form label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #aebbd0;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: #ffffff;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.character-count {
+  font-size: 0.8rem;
+}
+
+.send-button {
+  padding: 0.7rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #3158b7;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.chat-heading h2 {
+  margin: 0;
+}
+
+.reset-button {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #aebbd0;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #3158b7;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tool-details {
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #dce2ec;
+  font-size: 0.875rem;
+}
+
+.tool-details summary {
+  cursor: pointer;
+}
+
+.tool-list {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+
+.tool-list code {
+  overflow-wrap: anywhere;
+}
+
+.tool-list strong {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.tool-list pre {
+  max-width: 100%;
+  padding: 0.75rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #829fe6;
+  outline-offset: 3px;
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "booking-001",
+    "customerId": "customer-001",
+    "eventId": "event-001",
+    "status": "confirmed"
+  },
+  {
+    "id": "booking-002",
+    "customerId": "customer-002",
+    "eventId": "event-001",
+    "status": "cancelled"
+  },
+  {
+    "id": "booking-003",
+    "customerId": "customer-003",
+    "eventId": "event-002",
+    "status": "confirmed"
+  },
+  {
+    "id": "booking-004",
+    "customerId": "customer-004",
+    "eventId": "event-002",
+    "status": "confirmed"
+  }
+]
