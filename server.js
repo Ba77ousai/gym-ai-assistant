@@ -66,6 +66,25 @@ app.get('/health', (request, response) => {
   response.json({ status: 'ok' });
 });
 
+// Returns proxy diagnostics only when a private diagnostic token is configured.
+app.get('/api/proxy-check', (request, response) => {
+  const token = process.env.PROXY_CHECK_TOKEN;
+
+  if (!token || request.get('Authorization') !== `Bearer ${token}`) {
+    response.sendStatus(404);
+    return;
+  }
+
+  response.set('Cache-Control', 'no-store');
+  response.json({
+    trustProxyHops: app.get('trust proxy'),
+    socketAddress: request.socket.remoteAddress,
+    forwardedFor: request.get('X-Forwarded-For') ?? null,
+    resolvedIp: request.ip,
+    resolvedIps: request.ips
+  });
+});
+
 app.get('/api/demo-context', createDemoContextHandler({
   demo: app.locals.demoData
 }));
