@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { resetChatSession, sendChatMessage } from './chat-api.js';
 import { getDemoContext } from './demo-context-api.js';
-
-const suggestedQuestions = [
-  '¿Qué clases tienen lugares disponibles mañana?',
-  '¿Cuáles son las próximas reservas de James Parker?',
-  '¿Cuántas personas están en espera para la clase de las 18:00?'
-];
+import CrmLayout from './CrmLayout.jsx';
+import { defaultLanguage, translations } from './translations.js';
+import { getErrorMessage } from './client-errors.js';
+import AssistantResponse from './AssistantResponse.js';
+import ToolPanel from './ToolPanel.js';
+import EventsView from './EventsView.jsx';
+import CustomersView from './CustomersView.jsx';
+import WaitlistsView from './WaitlistsView.jsx';
+import { formatCalendarDate } from './formatters.js';
 
 // Renders the chat interface and manages messages, drafts, pending state, and errors.
 export default function App() {
+  const [language, setLanguage] = useState(defaultLanguage);
+  const [activeView, setActiveView] = useState('dashboard');
+  const text = translations[language];
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState([]);
   const [isPending, setIsPending] = useState(false);
@@ -39,7 +45,7 @@ export default function App() {
       } catch (failure) {
         if (!controller.signal.aborted) {
           setDemoContext(null);
-          setContextError(failure.message);
+          setContextError(failure.code ?? 'context_load_failed');
         }
       }
     }
@@ -86,7 +92,7 @@ export default function App() {
       setDraft('');
     } catch (failure) {
       setError({
-        message: failure.message,
+        code: failure.code ?? 'request_failed',
         requestId: failure.requestId ?? null
       });
     } finally {
@@ -139,7 +145,7 @@ export default function App() {
       );
       setDraft(content);
       setError({
-        message: failure.message,
+        code: failure.code ?? 'request_failed',
         requestId: failure.requestId ?? null
       });
     } finally {
@@ -150,59 +156,69 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell">
+    <CrmLayout
+      language={language}
+      onLanguageChange={setLanguage}
+      activeView={activeView}
+      onViewChange={setActiveView}
+    >
+    <main className="app-shell" hidden={activeView !== 'dashboard'}>
       <header className="page-header">
-        <p className="eyebrow">Asistente del gimnasio</p>
-        <h1>Gym AI Assistant</h1>
-        <p className="intro">
-          Consultá clases, reservas y listas de espera en lenguaje natural.
-        </p>
+        <div className="dashboard-introduction">
+          <h1>{text.dashboardTitle}</h1>
+          <p className="intro">{text.dashboardDescription}</p>
+        </div>
+
+        <aside
+          className="temporal-context"
+          aria-label={text.temporalContext}
+        >
+          {demoContext ? (
+            <>
+              <p>
+                <strong>{text.serverDate}:</strong>{' '}
+                {formatCalendarDate(demoContext.currentDate, text.locale)}
+                {' · '}
+                {demoContext.timeZone}
+              </p>
+              <p>
+                {text.baseDate}:{' '}
+                {formatCalendarDate(demoContext.baseDate, text.locale)}
+              </p>
+              <p className="temporal-help">{text.relativeDates}</p>
+            </>
+          ) : (
+            <p role="status">
+              {contextError
+                ? getErrorMessage(contextError, language)
+                : text.loadingContext}
+            </p>
+          )}
+        </aside>
       </header>
 
-      <aside className="demo-notice" aria-label="Alcance de la demostración">
-        <strong>Demostración con datos ficticios.</strong>
-        <span> Solo consultas: no se crean ni modifican reservas.</span>
-      </aside>
-
-      <aside className="temporal-context" aria-label="Referencia temporal">
-        {demoContext ? (
-          <>
-            <p>
-              <strong>Fecha del servidor al actualizar esta vista:</strong>{' '}
-              {demoContext.currentDate}
-              {' · '}
-              <strong>Zona horaria:</strong> {demoContext.timeZone}
-            </p>
-            <p>
-              <strong>Fecha base de los datos:</strong> {demoContext.baseDate}.
-              {' '}“Hoy” y “mañana” se interpretan con la fecha del servidor
-              al enviar cada consulta.
-            </p>
-          </>
-        ) : (
-          <p role="status">
-            {contextError ?? 'Cargando referencia temporal…'}
-          </p>
-        )}
+      <aside className="demo-notice" aria-label={text.readOnly}>
+        <span className="notice-symbol" aria-hidden="true">i</span>
+        <span>{text.demoNotice}</span>
       </aside>
 
       <section className="chat-panel" aria-labelledby="chat-title">
         <div className="chat-heading">
-          <h2 id="chat-title">Conversación</h2>
+          <h2 id="chat-title">{text.conversation}</h2>
           <button
             className="reset-button"
             type="button"
             onClick={handleReset}
             disabled={isBusy}
           >
-            {isResetting ? 'Reiniciando…' : 'Nueva conversación'}
+            {isResetting ? text.resetting : text.newConversation}
           </button>
         </div>
 
-        <div role="log" aria-label="Mensajes de la conversación" aria-live="polite">
+        <div role="log" aria-label={text.messages} aria-live="polite">
           {messages.length === 0 ? (
             <p className="empty-state">
-              Escribí una consulta o elegí uno de los ejemplos.
+              {text.emptyConversation}
             </p>
           ) : (
             <ol className="message-list">
@@ -212,24 +228,15 @@ export default function App() {
                   className={`message message--${message.role}`}
                 >
                   <strong className="message-role">
-                    {message.role === 'user' ? 'Vos' : 'Asistente'}
+                    {message.role === 'user' ? text.user : text.assistant}
                   </strong>
-                  <p>{message.content}</p>
+                  {message.role === 'assistant' ? (
+                    <AssistantResponse content={message.content} />
+                  ) : (
+                    <p>{message.content}</p>
+                  )}
                   {message.role === 'assistant' && message.tools?.length > 0 && (
-                    <details className="tool-details">
-                      <summary>Herramientas utilizadas ({message.tools.length})</summary>
-                      <ul className="tool-list">
-                        {message.tools.map((tool) => (
-                          <li key={tool.callId}>
-                            <code>{tool.name}</code>
-                            <strong>Argumentos</strong>
-                            <pre>{JSON.stringify(tool.arguments, null, 2)}</pre>
-                            <strong>Resultado resumido</strong>
-                            <pre>{JSON.stringify(tool.result, null, 2)}</pre>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
+                    <ToolPanel tools={message.tools} language={language} />
                   )}
                 </li>
               ))}
@@ -240,29 +247,29 @@ export default function App() {
 
         {isPending && (
           <p className="pending-state" role="status">
-            Consultando al asistente…
+            {text.pending}
           </p>
         )}
 
         {isResetting && (
           <p className="pending-state" role="status">
-            Reiniciando la conversación…
+            {text.resetting}
           </p>
         )}
 
         {error && (
           <div className="error-notice" role="alert">
-            <p>{error.message}</p>
+            <p>{getErrorMessage(error.code, language)}</p>
             {error.requestId && (
               <p className="request-reference">
-                Referencia: {error.requestId}
+                {text.requestReference}: {error.requestId}
               </p>
             )}
           </div>
         )}
 
         <form onSubmit={handleSubmit} aria-busy={isBusy}>
-          <label htmlFor="chat-message">Tu consulta</label>
+          <label htmlFor="chat-message">{text.messageLabel}</label>
           <textarea
             ref={inputRef}
             id="chat-message"
@@ -271,7 +278,7 @@ export default function App() {
             maxLength={1000}
             rows={3}
             disabled={isBusy}
-            placeholder="Por ejemplo: ¿qué clases hay mañana?"
+            placeholder={text.messagePlaceholder}
             required
           />
           <div className="composer-actions">
@@ -281,29 +288,33 @@ export default function App() {
               type="submit"
               disabled={isBusy || draft.trim().length === 0}
             >
-              {isPending ? 'Enviando…' : 'Enviar'}
+              {isPending ? text.sending : text.send}
             </button>
           </div>
         </form>
       </section>
 
       <section className="examples" aria-labelledby="examples-title">
-        <h2 id="examples-title">Ejemplos de consultas</h2>
+        <h2 id="examples-title">{text.examples}</h2>
         <ul className="question-list">
-          {suggestedQuestions.map((question) => (
-            <li key={question}>
+          {text.suggestions.map((suggestion) => (
+            <li key={suggestion.message}>
               <button
                 className="question-button"
                 type="button"
                 disabled={isBusy}
-                onClick={() => handleSuggestion(question)}
+                onClick={() => handleSuggestion(suggestion.message)}
               >
-                {question}
+                {suggestion.label}
               </button>
             </li>
           ))}
         </ul>
       </section>
     </main>
+    {activeView === 'events' && <EventsView language={language} />}
+    {activeView === 'customers' && <CustomersView language={language} />}
+    {activeView === 'waitlists' && <WaitlistsView language={language} />}
+    </CrmLayout>
   );
 }

@@ -34,7 +34,7 @@ test('rejects unexpected reset responses without exposing their bodies', async (
         });
       }),
       {
-        message: 'No se pudo reiniciar la conversación. Intentá nuevamente.',
+        message: 'reset_failed',
         requestId: 'reset-test'
       }
     );
@@ -53,7 +53,7 @@ test('handles reset connection failures without retrying', async () => {
       throw new Error('Private network details');
     }),
     {
-      message: 'No se pudo conectar con el servidor para reiniciar la conversación.',
+      message: 'reset_connection_failed',
       requestId: null
     }
   );

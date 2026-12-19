@@ -36,14 +36,14 @@ test('rejects failed or invalid demo context responses', async () => {
     getDemoContext({}, async () => {
       throw new Error('Private network details');
     }),
-    { message: 'No se pudo cargar la referencia temporal del servidor.' }
+    { message: 'context_load_failed' }
   );
 
   await assert.rejects(
     getDemoContext({}, async () =>
       new Response('Private details', { status: 500 })
     ),
-    { message: 'No se pudo cargar la referencia temporal del servidor.' }
+    { message: 'context_load_failed' }
   );
 
   for (const body of [
@@ -55,7 +55,7 @@ test('rejects failed or invalid demo context responses', async () => {
   ]) {
     await assert.rejects(
       getDemoContext({}, async () => new Response(body)),
-      { message: 'El servidor devolvió una referencia temporal inválida.' }
+      { message: 'invalid_context' }
     );
   }
 });

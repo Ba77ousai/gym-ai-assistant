@@ -14,6 +14,8 @@ import { readEventSearchMode } from './config/event-search-config.js';
 import { createMcpEventSearch } from './mcp/event-search-client.js';
 import { createDemoData } from './services/demo-service.js';
 import { createDemoContextHandler } from './routes/demo-context-handler.js';
+import { createCustomersRouter } from './routes/customers-router.js';
+import { createWaitlistsRouter } from './routes/waitlists-router.js';
 import {
   filterEventsByDate,
   filterAvailableEvents,
@@ -86,6 +88,14 @@ app.get('/api/proxy-check', (request, response) => {
 });
 
 app.get('/api/demo-context', createDemoContextHandler({
+  demo: app.locals.demoData
+}));
+
+app.use('/api/customers', createCustomersRouter({
+  demo: app.locals.demoData
+}));
+
+app.use('/api/events', createWaitlistsRouter({
   demo: app.locals.demoData
 }));
 

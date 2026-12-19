@@ -4,13 +4,20 @@ A learning project demonstrating a read-only gym assistant built with
 Node.js, Express, and OpenAI function calling.
 
 All gym records are fictional. The application provides an Express backend
-API and a React web interface developed with Vite in the same repository.
+API and a bilingual React CRM interface developed with Vite in the same
+repository. The Dashboard contains the AI chat; Customers, Events, and
+Waitlists provide read-only access to the same demo records.
+
 Event searches support direct execution or a local stdio MCP server.
-Deployment remains pending.
+
+An earlier MVP version was deployed and verified on Render:
+https://gym-ai-assistant-k9b7.onrender.com.
+The CRM changes described here have been verified locally and are not
+deployed yet.
 
 For a short Spanish presentation walkthrough, see [DEMO.md](DEMO.md).
 
-For deployment settings and pending hosting checks, see [RENDER.md](RENDER.md).
+For deployment settings and hosting checks, see [RENDER.md](RENDER.md).
 
 ## Implemented capabilities
 
@@ -27,6 +34,12 @@ For deployment settings and pending hosting checks, see [RENDER.md](RENDER.md).
 - Fill the message draft from example questions without sending automatically.
 - Inspect tool names, arguments, and summarized results for each assistant reply.
 - Start a new conversation from the interface.
+- Switch interface labels between English and Spanish; English is the default.
+- Browse and filter class schedules and availability.
+- Search customers by name or ID and inspect upcoming confirmed bookings.
+- Select a class to inspect waitlist counts, positions, customer names, and IDs.
+- Render assistant replies with supported Markdown formatting.
+- Inspect localized tool labels, execution status, arguments, and result counts.
 
 The model interprets messages and writes replies. Backend services calculate
 availability and waitlist positions and query the fictional records.
@@ -103,14 +116,26 @@ The interface disables message submission and reset controls while an
 operation is pending. Failed message requests restore the draft.
 Failed reset requests preserve the displayed conversation.
 
-Assistant messages can include an expandable tool panel showing the tool
-name, arguments, and summarized result.
+Assistant replies render supported Markdown, including bold text and lists.
+Raw HTML and external media are not rendered.
+
+The expandable tool panel displays friendly labels, technical tool names,
+execution status, arguments, and summarized result counts.
+
+Changing the interface language updates labels, suggestions, and error
+messages. It preserves the draft and previous conversation messages;
+existing replies are not translated automatically.
+
+The Dashboard preserves its conversation and draft while navigating to
+other CRM views. List views reload their records when reopened.
+
+Customers, Events, and Waitlists use read-only HTTP endpoints without
+calling OpenAI. Waitlists matches customer IDs against GET /api/customers
+to display names. If names cannot be loaded or matched, it displays a
+localized fallback while retaining positions and IDs.
 
 New conversation sends DELETE /api/chat and clears the messages and draft
 only after the backend confirms success. Reset does not call OpenAI.
-
-Replies currently render as plain text. Markdown markers such as ** may
-remain visible.
 
 To test event searches through MCP, start the backend with a temporary
 PowerShell environment variable:
@@ -167,9 +192,15 @@ OpenAI.
 | `OPENAI_REQUESTS_PER_HOUR` | `60` | Provider request attempts per process per fixed hour window. |
 
 Production mode enables Secure cookies and requires HTTPS for browser
-session continuity. Proxy trust is configurable through TRUST_PROXY_HOPS;
-the appropriate Render value and deployed visitor-IP behavior remain
-unverified. See RENDER.md before sharing the deployment.
+session continuity.
+
+On the tested Render deployment path, TRUST_PROXY_HOPS=3 resolved the
+visitor IP and ignored an extra client-supplied forwarded prefix. This
+value describes the observed hosting path and must be verified again if
+the proxy topology changes.
+
+The optional proxy diagnostics endpoint is enabled through
+PROXY_CHECK_TOKEN. Remove that variable to disable it.
 
 ## HTTP API
 
@@ -178,8 +209,18 @@ unverified. See RENDER.md before sharing the deployment.
 | `GET /health` | Returns `{ "status": "ok" }` without calling OpenAI. |
 | `GET /api/demo-context` | Returns the current local date, fixture base date, and reference time zone without calling OpenAI. |
 | `GET /api/events` | Returns generated demo events without calling OpenAI. |
+| `GET /api/customers` | Returns fictional customer IDs and names without calling OpenAI. |
+| `GET /api/customers/:customerId/bookings` | Returns upcoming confirmed bookings for one customer. |
+| `GET /api/events/:eventId/waitlist` | Returns the selected event, waitlist count, and ordered customer IDs and positions. |
+| `GET /api/proxy-check` | Returns proxy diagnostics only when enabled with PROXY_CHECK_TOKEN and a matching Bearer token; otherwise returns 404. |
 | `POST /api/chat` | Processes a validated message and continues its cookie-based session. |
 | `DELETE /api/chat` | Deletes the current session, clears its cookie, and returns 204. |
+
+Customer-booking and waitlist detail endpoints return 200 for valid empty
+results, 404 for unknown records, and 400 for invalid identifiers.
+
+The waitlist endpoint returns customer IDs rather than names. Names are
+added by the CRM interface using the customer endpoint.
 
 `GET /api/events` supports these optional query parameters:
 
@@ -263,10 +304,11 @@ Restart the server to regenerate demo event dates after the snapshot becomes old
 ## Architecture
 
 - `server.js`: application startup and HTTP wiring.
-- `frontend/`: React chat interface, browser API helpers, and styles.
+- `frontend/`: bilingual React CRM views, chat, Markdown rendering, tool panels,
+  browser API helpers, and styles.
 - `vite.config.js`: React development server, API proxy, and frontend build settings.
 - `config/`: validated runtime settings and session constants.
-- `routes/`: chat routing, turn handling, and reset handling.
+- `routes/`: chat, reset, customer-booking, and event-waitlist HTTP routes.
 - `middleware/`: HTTP validation, sessions, errors, and diagnostics.
 - `integrations/`: OpenAI client and bounded function-calling cycle.
 - `mcp/`: stdio MCP event server and the backend's MCP client adapter.
@@ -312,69 +354,28 @@ npm.cmd test
 Automated tests use simulated model clients and local HTTP servers.
 They do not call OpenAI or require an API key. Test servers close automatically.
 
-Verified during development:
+Verified locally on 2026-12-18:
 
-- Business queries, validation, availability, and waitlist ordering.
-- Function-call execution and bounded assistant cycles.
-- HTTP conversation continuity, session isolation, and reset.
-- Safe error responses, quota enforcement, tool summaries, and diagnostics.
-- Real OpenAI requests from the CLI for bookings, availability, and waitlists.
-- Server health and rejection of an invalid chat request.
+- All 300 automated tests passed and the frontend production build succeeded.
+- The bilingual CRM includes Dashboard, Customers, Events, and Waitlists.
+- Event name/date filters, availability, and empty results were checked.
+- Customer searches and upcoming confirmed bookings were checked.
+- Waitlists displayed ordered positions, customer names, and IDs.
+- English/Spanish labels and mobile layouts were checked.
+- Dashboard drafts were preserved across navigation.
+- A real chat response rendered bold text and a bulleted list, with an
+  expandable localized tool panel.
 
-On 2026-12-07, a real two-turn HTTP conversation was verified using
-`npm.cmd run start:local`:
+An earlier MVP deployment was verified on Render on 2026-12-17:
 
-- The booking query returned Yoga from 18:00 to 19:00 in America/Asuncion.
-- A follow-up question retained the conversation and confirmed the start time.
-- Tool summaries included only executions from the current turn.
-- Conversation reset returned HTTP 204.
-- Request diagnostics reported provider calls and token usage.
-- The server was stopped after verification.
+- Health, a two-turn booking conversation, and conversation reset worked.
+- Event search succeeded with MCP enabled.
+- A temporary one-message visitor quota rejected the next request with
+  HTTP 429, zero model calls, and zero tokens.
+- Proxy diagnostics verified the observed three-hop forwarding path.
 
-This verifies the tested scenario with real OpenAI responses.
-Automated tests cover additional cases using simulated model clients.
-
-The automated suite passed all 267 tests after adding the frontend reset
-API tests. The frontend production build also completed successfully.
-
-On 2026-12-11, the React interface was manually verified with real OpenAI
-responses in both direct and MCP event-search modes:
-
-- An availability question returned Strength Training for December 12,
-  from 18:00 to 19:00 in America/Asuncion, with two available spots.
-- The tool panel displayed search_events, its arguments, and a successful
-  result with eventCount equal to 1.
-- New conversation cleared the interface and returned HTTP 204.
-- Two direct-mode queries used 3837 tokens in total.
-- One MCP-mode query used 1924 tokens in total.
-- Reset requests reported zero model calls and zero tokens.
-- Development servers were stopped after verification.
-
-These token totals describe the tested requests, not a fixed cost per query.
-
-Additional local MVP checks completed on 2026-12-11:
-
-- The interface displayed the server date, fixture base date, and time zone
-  at desktop and mobile widths.
-- Ambiguous customer names prompted clarification; a follow-up selected
-  the customer by ID and returned the correct booking.
-- Ambiguous class schedules prompted clarification; a follow-up selected
-  Yoga and returned two waitlist entries.
-- Waitlist positions 1 and 2 were displayed using customer identifiers
-  without inventing names.
-- Olivia Bennett was found with no upcoming confirmed bookings.
-- An unknown event ID returned not_found.
-- Conversation reset returned HTTP 204 without model calls.
-- The latest automated run passed 271 tests, and the frontend build succeeded.
-
-The temporal context is loaded when the page opens and refreshed when it
-regains focus. Each chat turn independently uses the backend's current time.
-The mobile check covered the initial interface; tool panels with populated
-conversation content were not separately verified at mobile width.
-
-On 2026-12-15, the automated suite passed all 274 tests after adding
-proxy configuration and request-IP tests. Express was configured to
-listen explicitly on 0.0.0.0. The Render deployment remains pending.
+The newer CRM changes have not been deployed yet. Automated tests cover
+additional scenarios with simulated model clients and local HTTP servers.
 
 The CLI can run one real turn:
 
@@ -385,33 +386,21 @@ node --env-file=.env scripts/chat-demo.js "¿Qué clases tienen lugares disponib
 This command consumes API credit. Each CLI invocation starts a separate
 conversation and does not use the HTTP session middleware or HTTP consumption limits.
 
-## Current scope and pending work
+## Current scope and limitations
 
-- Event searches support one date, not date ranges.
-- Model-visible booking tools return upcoming confirmed bookings; broader
-  temporal and status filters remain pending.
-- The React interface supports chat, example questions, tool inspection,
-  and conversation reset.
-- Replies render as plain text; Markdown formatting remains pending.
-- No runtime mock mode is implemented.
-- Only `search_events` supports MCP; booking and waitlist tools execute directly.
-- Deployment, proxy configuration, and optional demo access-code protection are pending.
-- No reservation writes, cancellations, payments, or customer authentication are provided.
-- No public deployment URL is available.
+- Read-only fictional records; no reservation writes, cancellations,
+  payments, or customer authentication.
+- Event searches support one date, without date ranges.
+- Model-visible booking tools return upcoming confirmed bookings.
+- Only search_events supports MCP; booking and waitlist tools execute directly.
+- Interface labels support English and Spanish. Previous conversation
+  messages retain their original language.
+- CRM record views do not call the model.
+- Sessions and usage counters are stored in memory for one backend process.
+- No runtime mock mode or demo access-code protection is implemented.
+- The CRM changes are locally verified and awaiting deployment.
 
-With `EVENT_SEARCH_MODE=mcp`, HTTP chat event searches execute through a
-local stdio MCP child process. Booking and waitlist tools remain direct.
-
-The backend and MCP server share the same demo reference instant and time zone.
-The MCP client closes when the HTTP server shuts down. MCP failures do not
-silently fall back to direct execution.
-
-The HTTP-to-MCP flow is tested with a simulated model and a real MCP transport.
-On 2026-12-07, HTTP chat was verified with real OpenAI and MCP using
-`EVENT_SEARCH_MODE=mcp`. The `search_events` tool returned Strength Training
-on December 8 from 18:00 to 19:00 in America/Asuncion, with two available spots.
-Conversation reset returned HTTP 204, and the MCP child process was confirmed
-to have terminated after server shutdown.
-
-This real verification covers event searches; booking and waitlist tools
-remain direct.
+With EVENT_SEARCH_MODE=mcp, HTTP chat event searches execute through a
+local stdio MCP child process. The backend and MCP server share the same
+demo reference instant and time zone. MCP failures do not silently fall
+back to direct execution.

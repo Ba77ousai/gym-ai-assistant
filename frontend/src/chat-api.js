@@ -1,9 +1,4 @@
-// Creates a safe client error with an optional backend request identifier.
-function createChatError(message, response) {
-  const error = new Error(message);
-  error.requestId = response?.headers.get('X-Request-Id') ?? null;
-  return error;
-}
+import { createClientError } from './client-errors.js';
 
 // Deletes the current backend session and resolves when the reset succeeds.
 export async function resetChatSession(fetchImpl = fetch) {
@@ -15,16 +10,11 @@ export async function resetChatSession(fetchImpl = fetch) {
       credentials: 'same-origin'
     });
   } catch {
-    throw createChatError(
-      'No se pudo conectar con el servidor para reiniciar la conversación.'
-    );
+    throw createClientError('reset_connection_failed');
   }
 
   if (response.status !== 204) {
-    throw createChatError(
-      'No se pudo reiniciar la conversación. Intentá nuevamente.',
-      response
-    );
+    throw createClientError('reset_failed', response);
   }
 }
 
@@ -35,7 +25,7 @@ export async function sendChatMessage(message, fetchImpl = fetch) {
     message.trim().length === 0 ||
     message.trim().length > 1000
   ) {
-    throw createChatError('Escribí un mensaje de entre 1 y 1000 caracteres.');
+    throw createClientError('invalid_message');
   }
 
   let response;
@@ -48,23 +38,21 @@ export async function sendChatMessage(message, fetchImpl = fetch) {
       body: JSON.stringify({ message: message.trim() })
     });
   } catch {
-    throw createChatError(
-      'No se pudo conectar con el servidor. Comprobá que esté iniciado.'
-    );
+    throw createClientError('chat_connection_failed');
   }
 
   if (!response.ok) {
-    const messages = {
-      400: 'El mensaje no es válido. Revisá su contenido.',
-      409: 'La conversación cambió o ya tiene una consulta en curso.',
-      413: 'El mensaje supera el tamaño permitido.',
-      422: 'La consulta alcanzó un límite de procesamiento.',
-      429: 'Alcanzaste el límite de consultas. Esperá antes de volver a intentar.',
-      503: 'El servicio está temporalmente ocupado. Intentá más tarde.'
+    const codes = {
+      400: 'invalid_message',
+      409: 'conversation_conflict',
+      413: 'message_too_large',
+      422: 'processing_limit',
+      429: 'rate_limit',
+      503: 'service_busy'
     };
 
-    throw createChatError(
-      messages[response.status] ?? 'El asistente no pudo completar la consulta.',
+    throw createClientError(
+      codes[response.status] ?? 'request_failed',
       response
     );
   }
@@ -74,7 +62,7 @@ export async function sendChatMessage(message, fetchImpl = fetch) {
   try {
     payload = await response.json();
   } catch {
-    throw createChatError('El servidor devolvió una respuesta inválida.', response);
+    throw createClientError('invalid_response', response);
   }
 
   if (
@@ -82,7 +70,7 @@ export async function sendChatMessage(message, fetchImpl = fetch) {
     payload.reply.trim().length === 0 ||
     !Array.isArray(payload.tools)
   ) {
-    throw createChatError('El servidor devolvió una respuesta inválida.', response);
+    throw createClientError('invalid_response', response);
   }
 
   return { reply: payload.reply, tools: payload.tools };

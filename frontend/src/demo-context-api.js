@@ -1,3 +1,5 @@
+import { createClientError } from './client-errors.js';
+
 // Loads public temporal context from the backend without calling the model.
 export async function getDemoContext({ signal } = {}, fetchImpl = fetch) {
   let response;
@@ -13,11 +15,11 @@ export async function getDemoContext({ signal } = {}, fetchImpl = fetch) {
       throw error;
     }
 
-    throw new Error('No se pudo cargar la referencia temporal del servidor.');
+    throw createClientError('context_load_failed');
   }
 
   if (!response.ok) {
-    throw new Error('No se pudo cargar la referencia temporal del servidor.');
+    throw createClientError('context_load_failed');
   }
 
   let payload;
@@ -25,7 +27,7 @@ export async function getDemoContext({ signal } = {}, fetchImpl = fetch) {
   try {
     payload = await response.json();
   } catch {
-    throw new Error('El servidor devolvió una referencia temporal inválida.');
+    throw createClientError('invalid_context');
   }
 
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -38,7 +40,7 @@ export async function getDemoContext({ signal } = {}, fetchImpl = fetch) {
     typeof payload.timeZone !== 'string' ||
     payload.timeZone.trim().length === 0
   ) {
-    throw new Error('El servidor devolvió una referencia temporal inválida.');
+    throw createClientError('invalid_context');
   }
 
   return {

@@ -32,7 +32,7 @@ test('rejects invalid frontend messages before fetching', async () => {
   for (const message of [null, 42, '', ' ', 'a'.repeat(1001)]) {
     await assert.rejects(
       () => sendChatMessage(message, fetchImpl),
-      { message: 'Escribí un mensaje de entre 1 y 1000 caracteres.' }
+      { message: 'invalid_message' }
     );
   }
 
@@ -41,7 +41,16 @@ test('rejects invalid frontend messages before fetching', async () => {
 
 // Verifies HTTP errors expose safe messages and retain the request identifier.
 test('handles frontend HTTP errors without exposing server details', async () => {
-  for (const status of [400, 409, 413, 422, 429, 500, 502, 503]) {
+  for (const [status, code] of [
+    [400, 'invalid_message'],
+    [409, 'conversation_conflict'],
+    [413, 'message_too_large'],
+    [422, 'processing_limit'],
+    [429, 'rate_limit'],
+    [500, 'request_failed'],
+    [502, 'request_failed'],
+    [503, 'service_busy']
+  ]) {
     const fetchImpl = mock.fn(async () =>
       new Response('{"error":"Private server details"}', {
         status,
@@ -52,6 +61,8 @@ test('handles frontend HTTP errors without exposing server details', async () =>
     await assert.rejects(
       () => sendChatMessage('Hello', fetchImpl),
       (error) =>
+        error.code === code &&
+        error.message === code &&
         error.requestId === 'request-test' &&
         !error.message.includes('Private server details')
     );
@@ -75,7 +86,7 @@ test('rejects malformed frontend chat responses', async () => {
     await assert.rejects(
       () => sendChatMessage('Hello', fetchImpl),
       (error) =>
-        error.message === 'El servidor devolvió una respuesta inválida.' &&
+        error.message === 'invalid_response' &&
         error.requestId === 'request-invalid'
     );
   }
@@ -90,7 +101,7 @@ test('reports frontend connection failures without retrying', async () => {
   await assert.rejects(
     () => sendChatMessage('Hello', fetchImpl),
     {
-      message: 'No se pudo conectar con el servidor. Comprobá que esté iniciado.',
+      message: 'chat_connection_failed',
       requestId: null
     }
   );

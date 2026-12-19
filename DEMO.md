@@ -1,125 +1,119 @@
 # Guía breve de demostración
 
-## Preparación
+## Preparación local
 
-Desde la raíz del proyecto, iniciar el backend:
+Desde la raíz del proyecto:
 
 ```powershell
+npm.cmd run build:frontend
 npm.cmd run start:local
 ```
 
-En otra terminal, iniciar la interfaz:
+Abrir http://localhost:3000.
+
+Para desarrollar con Vite, iniciar el backend y ejecutar en otra terminal:
 
 ```powershell
 npm.cmd run dev:frontend
 ```
 
-Abrir http://localhost:5173.
+En ese caso, abrir http://localhost:5173.
 
-Si reaparece el bloqueo obsoleto de Vite ya diagnosticado, usar:
+Comprobar la fecha del servidor, la fecha base y la zona horaria.
+Reiniciar el backend si los datos generados quedaron desactualizados.
 
-```powershell
-npm.cmd run dev:frontend -- --bypass-lock
-```
+La interfaz inicia en inglés y permite cambiar a español.
+El selector cambia los textos de la interfaz; no traduce mensajes anteriores.
 
-Comprobar la fecha del servidor, la fecha base de los datos y la zona horaria.
-Los eventos se generan al iniciar el backend. Reiniciarlo si la fecha base
-quedó desactualizada.
+Enviar mensajes al agente consume saldo de OpenAI. Consultar las vistas
+del CRM y reiniciar la conversación no llama al modelo.
 
-Las consultas usan saldo de OpenAI. El reinicio de conversación no llama
-al modelo. No mostrar la clave ni el contenido de .env durante la demo.
+La versión anterior del MVP está desplegada en Render:
+https://gym-ai-assistant-k9b7.onrender.com.
+Los cambios nuevos del CRM todavía requieren despliegue.
 
 ## Recorrido de 2–3 minutos
 
 ### 1. Presentación
 
-“Este asistente consulta datos ficticios de un gimnasio. El modelo interpreta
-la pregunta y redacta la respuesta; las herramientas del backend consultan
-los datos y calculan cupos y posiciones. No permite modificar reservas.”
+“Este proyecto combina un CRM de consulta con un asistente de gimnasio.
+El modelo interpreta preguntas y redacta respuestas. El backend consulta
+datos ficticios y calcula disponibilidad y posiciones.”
 
-### 2. Disponibilidad
+### 2. Dashboard y herramientas
 
-Enviar:
+Enviar una de estas preguntas:
+
+> Which classes have available spots tomorrow?
 
 > ¿Qué clases tienen lugares disponibles mañana?
 
-Con los datos actuales, debe devolver Strength Training de 18:00 a 19:00,
-hora de Asunción, con dos lugares disponibles.
+Con una fecha base actualizada, debe devolver Strength Training de
+18:00 a 19:00, hora de Asunción, con dos lugares disponibles.
 
-Abrir Herramientas utilizadas y mostrar search_events, sus argumentos
-y el resultado resumido.
+Mostrar el formato de la respuesta y abrir Tools used / Herramientas
+utilizadas para explicar el nombre, estado, argumentos y resultado resumido.
 
-### 3. Aclaración y continuidad
+### 3. Recorrido del CRM
 
-Enviar:
+- Events / Clases: mostrar disponibilidad y filtrar por Yoga.
+- Customers / Clientes: seleccionar customer-001 y mostrar su reserva;
+  customer-002 no tiene próximas reservas confirmadas.
+- Waitlists / Listas de espera: seleccionar Yoga y mostrar dos personas,
+  sus nombres, IDs y posiciones. Strength Training tiene lista vacía.
 
-> ¿Cuáles son las próximas reservas de Emma Wilson?
+“Estas vistas consultan directamente la API y no necesitan llamar al modelo.
+Los IDs permiten distinguir a clientes con el mismo nombre.”
 
-Debe pedir elegir entre dos clientes con ese nombre.
+Cambiar entre EN/ES para mostrar las etiquetas bilingües.
 
-Responder:
+### 4. Continuidad y cierre
+
+Volver al Dashboard: la conversación permanece.
+
+Si hay tiempo, consultar las reservas de Emma Wilson y aclarar:
 
 > Me refiero al cliente customer-001.
 
-Debe devolver su reserva de Strength Training. Explicar que la sesión
-conserva el contexto y que el modelo no elige un cliente arbitrariamente.
+El asistente debe pedir aclaración antes de elegir entre clientes homónimos.
 
-### 4. Lista de espera
+Pulsar New conversation / Nueva conversación y comprobar que se limpien
+los mensajes y el borrador.
 
-Enviar:
-
-> Mostrame las personas y sus posiciones en la lista de espera de event-002.
-
-Debe mostrar dos entradas, con customer-001 y customer-002 en las
-posiciones 1 y 2. La herramienta devuelve identificadores, no nombres.
-
-### 5. Reinicio y cierre
-
-Pulsar Nueva conversación y comprobar que se limpien los mensajes.
-
-“El backend valida los argumentos y limita el uso del modelo. Los datos,
-las sesiones y los contadores tienen un alcance de demostración; no es
-un sistema de gestión de reservas en producción.”
+“El sistema es de solo consulta. Incluye validación, límites de uso y
+diagnósticos; las sesiones y los contadores viven en memoria.”
 
 ## Mostrar MCP como alternativa
 
-Detener el backend. En su terminal, ejecutar:
+Detener el backend y ejecutar:
 
 ```powershell
 $env:EVENT_SEARCH_MODE = 'mcp'
 npm.cmd run start:local
 ```
 
-Confirmar Event search mode: mcp en el registro de inicio.
-Repetir la pregunta de disponibilidad.
+Confirmar Event search mode: mcp en el registro de inicio y repetir la
+pregunta de disponibilidad.
 
-“La interfaz y el modelo conservan el mismo contrato. En este modo,
-el backend consulta search_events mediante un servidor MCP local por stdio,
-reutilizando las reglas de negocio. Las herramientas de reservas y
-listas de espera siguen ejecutándose directamente.”
+“En este modo, search_events usa un servidor MCP local por stdio.
+Las herramientas de reservas y espera siguen ejecutándose directamente.
+Las vistas del CRM utilizan los endpoints HTTP.”
 
-El panel muestra la herramienta utilizada; el modo de transporte se confirma
-en la configuración y el registro del backend.
+El panel identifica la herramienta; el transporte se confirma en la
+configuración y el registro del backend.
 
-Al terminar, detener ambos servidores con Ctrl+C. Si se utilizó la variable
-temporal, quitarla en la terminal del backend:
+Al terminar, detener los servidores con Ctrl+C. Si se utilizó la variable
+temporal, quitarla:
 
 ```powershell
 Remove-Item Env:EVENT_SEARCH_MODE
 ```
 
-## Casos adicionales ya comprobados
-
-- Dos clases mañana a las 18:00: el asistente pide aclarar cuál consultar.
-- Olivia Bennett: cliente encontrado, sin reservas próximas confirmadas.
-- event-999: evento no encontrado.
-- Referencia temporal y formulario visibles en escritorio y ancho móvil.
-
 ## Limitaciones
 
-- Respuestas mostradas como texto plano; pueden verse marcadores Markdown.
-- Consulta de eventos por una fecha, sin rangos.
+- Datos ficticios y operaciones de solo consulta.
+- Búsqueda de clases por una fecha, sin rangos.
 - Reservas próximas confirmadas, sin filtros adicionales desde el modelo.
 - Solo search_events utiliza MCP.
-- Sin creación o cancelación de reservas, pagos ni autenticación de clientes.
-- Sin despliegue público todavía.
+- Sin pagos ni autenticación de clientes.
+- Cambiar EN/ES no traduce mensajes anteriores.
