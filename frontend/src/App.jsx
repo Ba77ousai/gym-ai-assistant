@@ -9,12 +9,13 @@ import ToolPanel from './ToolPanel.js';
 import EventsView from './EventsView.jsx';
 import CustomersView from './CustomersView.jsx';
 import WaitlistsView from './WaitlistsView.jsx';
+import AboutView from './AboutView.jsx';
 import { formatCalendarDate } from './formatters.js';
 
 // Renders the chat interface and manages messages, drafts, pending state, and errors.
 export default function App() {
   const [language, setLanguage] = useState(defaultLanguage);
-  const [activeView, setActiveView] = useState('dashboard');
+  const [activeView, setActiveView] = useState('about');
   const text = translations[language];
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState([]);
@@ -315,6 +316,12 @@ export default function App() {
     {activeView === 'events' && <EventsView language={language} />}
     {activeView === 'customers' && <CustomersView language={language} />}
     {activeView === 'waitlists' && <WaitlistsView language={language} />}
+    {activeView === 'about' && (
+      <AboutView
+        language={language}
+        onExplore={() => setActiveView('dashboard')}
+      />
+    )}
     </CrmLayout>
   );
 }

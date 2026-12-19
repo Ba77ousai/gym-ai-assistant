@@ -15,6 +15,10 @@ const navigationItems = [
   {
     id: 'waitlists',
     path: 'M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01'
+  },
+  {
+    id: 'about',
+    path: 'M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'
   }
 ];
 

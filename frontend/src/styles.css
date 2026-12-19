@@ -648,6 +648,39 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.about-section h2 {
+  margin-top: 0;
+}
+
+.about-section p {
+  max-width: 75ch;
+  margin-bottom: 0;
+  color: #526079;
+  line-height: 1.7;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 1.5rem;
+}
+
+.about-source-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.about-source-link:hover {
+  background: #eaf0ff;
+}
+
+.about-source-link:focus-visible {
+  outline: 3px solid #829fe6;
+  outline-offset: 3px;
+}
+
 .notice-symbol {
   display: inline-grid;
   place-items: center;

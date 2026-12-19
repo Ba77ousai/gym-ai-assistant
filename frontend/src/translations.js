@@ -4,6 +4,29 @@ export const defaultLanguage = 'en';
 // Stores interface labels and suggested questions in English and Spanish.
 export const translations = {
   en: {
+    aboutPage: {
+      description: 'What this project demonstrates and how to explore it.',
+      explore: 'Try the assistant',
+      source: 'View source on GitHub',
+      newTab: 'Opens in a new tab',
+      sections: [
+        {
+          id: 'project',
+          title: 'The project',
+          body: 'A demo gym CRM with an AI assistant, built with React, Vite, Node.js, Express, and OpenAI. Browse fictional records or ask the assistant questions in English or Spanish.'
+        },
+        {
+          id: 'tools',
+          title: 'Function Calling and MCP',
+          body: 'The model interprets questions and uses Function Calling to request backend tools. Class searches can also run through a local MCP server. The backend validates arguments and applies business rules to calculate availability and waitlist positions.'
+        },
+        {
+          id: 'scope',
+          title: 'What you can do',
+          body: 'Explore class schedules and availability, upcoming confirmed customer bookings, and waitlists. All data is fictional and read-only: you cannot add or edit records, create or cancel bookings, or make payments. Membership fees and general gym opening hours are outside this demo’s scope.'
+        }
+      ]
+    },
     waitlistsPage: {
       description: 'People waiting for a place in each class.',
       selectClass: 'Select a class',
@@ -119,7 +142,8 @@ export const translations = {
       dashboard: 'Dashboard',
       customers: 'Customers',
       events: 'Events',
-      waitlists: 'Waitlists'
+      waitlists: 'Waitlists',
+      about: 'About this demo'
     },
     workspace: 'Workspace',
     language: 'Interface language',
@@ -169,6 +193,29 @@ export const translations = {
     ]
   },
   es: {
+    aboutPage: {
+      description: 'Qué demuestra este proyecto y cómo explorarlo.',
+      explore: 'Probar el asistente',
+      source: 'Ver código en GitHub',
+      newTab: 'Se abre en una pestaña nueva',
+      sections: [
+        {
+          id: 'project',
+          title: 'El proyecto',
+          body: 'Una demo de un CRM de gimnasio con un asistente de IA, construido con React, Vite, Node.js, Express y OpenAI. Podés explorar datos ficticios o hacerle preguntas al asistente en español o inglés.'
+        },
+        {
+          id: 'tools',
+          title: 'Function Calling y MCP',
+          body: 'El modelo interpreta preguntas y utiliza Function Calling para solicitar herramientas del backend. La búsqueda de clases también puede ejecutarse mediante un servidor MCP local. El backend valida los argumentos y aplica las reglas de negocio para calcular disponibilidad y posiciones de espera.'
+        },
+        {
+          id: 'scope',
+          title: 'Qué podés hacer',
+          body: 'Consultar horarios y disponibilidad de clases, próximas reservas confirmadas de clientes y listas de espera. Todos los datos son ficticios y de solo consulta: no podés agregar ni editar registros, crear o cancelar reservas, ni realizar pagos. Las mensualidades y el horario general del gimnasio quedan fuera del alcance de esta demo.'
+        }
+      ]
+    },
     waitlistsPage: {
       description: 'Personas que esperan un lugar en cada clase.',
       selectClass: 'Seleccionar una clase',
@@ -284,7 +331,8 @@ export const translations = {
       dashboard: 'Dashboard',
       customers: 'Clientes',
       events: 'Clases',
-      waitlists: 'Listas de espera'
+      waitlists: 'Listas de espera',
+      about: 'Acerca de esta demo'
     },
     workspace: 'Espacio de trabajo',
     language: 'Idioma de la interfaz',
