@@ -28,17 +28,23 @@ El selector cambia los textos de la interfaz; no traduce mensajes anteriores.
 Enviar mensajes al agente consume saldo de OpenAI. Consultar las vistas
 del CRM y reiniciar la conversación no llama al modelo.
 
-La versión anterior del MVP está desplegada en Render:
-https://gym-ai-assistant-k9b7.onrender.com.
-Los cambios nuevos del CRM todavía requieren despliegue.
+La demo está desplegada en Render e incluye el CRM bilingüe y la página
+de presentación:
+[Abrir la demo](https://gym-ai-assistant-k9b7.onrender.com).
 
 ## Recorrido de 2–3 minutos
 
 ### 1. Presentación
 
+La aplicación abre en About this demo / Acerca de esta demo. Mostrar los
+tres bloques sobre el proyecto, Function Calling y MCP, y el alcance.
+El enlace a GitHub permite explorar el código en otra pestaña.
+
 “Este proyecto combina un CRM de consulta con un asistente de gimnasio.
 El modelo interpreta preguntas y redacta respuestas. El backend consulta
 datos ficticios y calcula disponibilidad y posiciones.”
+
+Pulsar Try the assistant / Probar el asistente para ir al Dashboard.
 
 ### 2. Dashboard y herramientas
 
@@ -117,3 +123,5 @@ Remove-Item Env:EVENT_SEARCH_MODE
 - Solo search_events utiliza MCP.
 - Sin pagos ni autenticación de clientes.
 - Cambiar EN/ES no traduce mensajes anteriores.
+- Ante preguntas fuera de alcance, el agente tiene instrucciones para aclarar
+  la limitación y sugerir una consulta soportada.

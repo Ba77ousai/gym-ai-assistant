@@ -6,14 +6,14 @@ Node.js, Express, and OpenAI function calling.
 All gym records are fictional. The application provides an Express backend
 API and a bilingual React CRM interface developed with Vite in the same
 repository. The Dashboard contains the AI chat; Customers, Events, and
-Waitlists provide read-only access to the same demo records.
+Waitlists provide read-only access to the same demo records. The interface
+opens on About this demo, with a Try the assistant button leading to the
+Dashboard and a separate link to the source code.
 
 Event searches support direct execution or a local stdio MCP server.
 
-An earlier MVP version was deployed and verified on Render:
-https://gym-ai-assistant-k9b7.onrender.com.
-The CRM changes described here have been verified locally and are not
-deployed yet.
+The demo is deployed on Render, including the bilingual CRM and About page:
+[Open the live demo](https://gym-ai-assistant-k9b7.onrender.com).
 
 For a short Spanish presentation walkthrough, see [DEMO.md](DEMO.md).
 
@@ -40,6 +40,9 @@ For deployment settings and hosting checks, see [RENDER.md](RENDER.md).
 - Select a class to inspect waitlist counts, positions, customer names, and IDs.
 - Render assistant replies with supported Markdown formatting.
 - Inspect localized tool labels, execution status, arguments, and result counts.
+- Introduce the project, architecture, and limitations on a bilingual About page.
+- Explain the demo scope for unsupported questions and answer supported parts
+  of mixed requests.
 
 The model interprets messages and writes replies. Backend services calculate
 availability and waitlist positions and query the fictional records.
@@ -91,6 +94,10 @@ This command does not load `.env` automatically.
 ## Web interface
 
 The frontend and backend share the root package.json and dependency installation.
+
+The initial view is About this demo / Acerca de esta demo. Select
+Try the assistant / Probar el asistente to open the Dashboard chat.
+The sidebar also provides direct access to all views.
 
 Start the backend:
 
@@ -374,8 +381,17 @@ An earlier MVP deployment was verified on Render on 2026-12-17:
   HTTP 429, zero model calls, and zero tokens.
 - Proxy diagnostics verified the observed three-hop forwarding path.
 
-The newer CRM changes have not been deployed yet. Automated tests cover
-additional scenarios with simulated model clients and local HTTP servers.
+On 2026-12-19, all 300 automated tests and the frontend production build
+passed after adding the bilingual About page and making it the initial view.
+The page and its navigation to the assistant were manually checked locally.
+
+The CRM deployment build was confirmed in Render logs, with MCP enabled.
+The project owner subsequently confirmed deployment of the scope instructions
+and the About landing page as well. These deployment records do not imply
+that every local test case was repeated against the public service.
+
+Automated tests cover additional scenarios with simulated model clients
+and local HTTP servers.
 
 The CLI can run one real turn:
 
@@ -398,7 +414,8 @@ conversation and does not use the HTTP session middleware or HTTP consumption li
 - CRM record views do not call the model.
 - Sessions and usage counters are stored in memory for one backend process.
 - No runtime mock mode or demo access-code protection is implemented.
-- The CRM changes are locally verified and awaiting deployment.
+- The bilingual CRM, demo scope instructions, and About landing page are deployed
+  on Render.
 
 With EVENT_SEARCH_MODE=mcp, HTTP chat event searches execute through a
 local stdio MCP child process. The backend and MCP server share the same
